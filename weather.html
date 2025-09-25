@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather Forecast</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background: url(1.jpeg);
+        background-attachment: fixed;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 94, 77, 0.3) 0%,
+          rgba(255, 154, 158, 0.2) 30%,
+          rgba(255, 206, 84, 0.2) 60%,
+          rgba(255, 138, 101, 0.3) 100%
+        );
+        z-index: -1;
+        animation: sunsetGlow 8s ease-in-out infinite alternate;
+      }
+
+      @keyframes sunsetGlow {
+        0% {
+          opacity: 0.7;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      .glass {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(20px);
+        border-radius: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+      }
+      .glass:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen text-gray-100 font-sans">
+    <div class="max-w-6xl mx-auto p-6 relative z-10">
+      <!-- Header -->
+      <header class="text-center mb-10">
+        <h1
+          class="text-4xl md:text-5xl font-light tracking-wide drop-shadow-lg"
+        >
+          Weather Forecast
+        </h1>
+        <p class="mt-2 opacity-90">Beautiful weather, beautifully presented</p>
+      </header>
+
+      <!-- Search Section -->
+      <div class="glass p-6 mb-10 max-w-lg mx-auto">
+        <div class="relative">
+          <input
+            id="searchInput"
+            class="w-full px-5 py-3 rounded-full bg-white/20 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50"
+            type="text"
+            placeholder="Search for a city..."
+            defaultValue="Chandigarh"
+          />
+          <button
+            id="searchBtn"
+            class="absolute right-3 top-1/2 -translate-y-1/2 bg-white/30 hover:bg-white/40 transition rounded-full p-2"
+          >
+            🔍
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Weather -->
+      <div id="weatherSection" class="glass p-8 text-center mb-10">
+        <div class="text-3xl md:text-4xl font-light"></div>
+        <div class="text-6xl my-4">☀️</div>
+        <div class="text-5xl font-thin">24°C</div>
+        <div class="mt-2 text-lg opacity-90">Sunny with clear skies</div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8">
+          <div class="bg-white/10 rounded-lg p-4 hover:bg-white/20 transition">
+            <div class="text-2xl font-bold">15%</div>
+            <div class="text-sm opacity-80">Humidity</div>
+          </div>
+          <div class="bg-white/10 rounded-lg p-4 hover:bg-white/20 transition">
+            <div class="text-2xl font-bold">12 km/h</div>
+            <div class="text-sm opacity-80">Wind Speed</div>
+          </div>
+          <div class="bg-white/10 rounded-lg p-4 hover:bg-white/20 transition">
+            <div class="text-2xl font-bold">1013 hPa</div>
+            <div class="text-sm opacity-80">Pressure</div>
+          </div>
+          <div class="bg-white/10 rounded-lg p-4 hover:bg-white/20 transition">
+            <div class="text-2xl font-bold">10 km</div>
+            <div class="text-sm opacity-80">Visibility</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Searches -->
+      <div class="glass p-6 mb-10">
+        <h3 class="text-center text-xl font-semibold mb-4">Recent Searches</h3>
+        <div id="recentSearches" class="space-y-3"></div>
+      </div>
+
+      <!-- 5-Day Forecast -->
+      <div class="glass p-6">
+        <h3 class="text-center text-xl font-semibold mb-6">5-Day Forecast</h3>
+        <div
+          id="forecast"
+          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4"
+        ></div>
+      </div>
+    </div>
+
+    <script>
+
+      const apiKey = "503c7c2dc5584d7ab8c191949252108";
+
+      function loadWeather(
+        city = localStorage.getItem("selectedCity") || "Chandigarh"
+      ) {
+        localStorage.setItem("selectedCity", city);
+        fetch(
+          `https://api.weatherapi.com/v1/forecast.json?key=${apiKey}&q=${city}&days=3&aqi=no&alerts=no`
+        )
+          .then((res) => res.json())
+          .then((data) => {
+            // Current weather
+            console.log(data.forecast.forecastday);
+
+            const weatherSection = document.getElementById("weatherSection");
+            weatherSection.innerHTML = ""; // clear previous content
+
+            const locationDiv = document.createElement("div");
+            locationDiv.className = "text-3xl md:text-4xl font-light";
+            locationDiv.textContent = `${data.location.name}, ${data.location.country}`;
+
+            const iconDiv = document.createElement("div");
+            iconDiv.className = "text-6xl my-4";
+            iconDiv.textContent = getWeatherIcon(data.current.condition.text);
+
+            const tempDiv = document.createElement("div");
+            tempDiv.className = "text-5xl font-thin";
+            tempDiv.textContent = `${data.current.temp_c}°C`;
+
+            const conditionDiv = document.createElement("div");
+            conditionDiv.className = "mt-2 text-lg opacity-90";
+            conditionDiv.textContent = data.current.condition.text;
+
+            const gridDiv = document.createElement("div");
+            gridDiv.className = "grid grid-cols-2 md:grid-cols-4 gap-6 mt-8";
+
+            const items = [
+              { label: "Humidity", value: `${data.current.humidity}%` },
+              { label: "Wind Speed", value: `${data.current.wind_kph} km/h` },
+              { label: "Pressure", value: `${data.current.pressure_mb} hPa` },
+              { label: "Visibility", value: `${data.current.vis_km} km` },
+            ];
+
+            items.forEach((item) => {
+              const itemDiv = document.createElement("div");
+              itemDiv.className =
+                "bg-white/10 rounded-lg p-4 hover:bg-white/20 transition";
+
+              const valueDiv = document.createElement("div");
+              valueDiv.className = "text-2xl font-bold";
+              valueDiv.textContent = item.value;
+
+              const labelDiv = document.createElement("div");
+              labelDiv.className = "text-sm opacity-80";
+              labelDiv.textContent = item.label;
+
+              itemDiv.appendChild(valueDiv);
+              itemDiv.appendChild(labelDiv);
+              gridDiv.appendChild(itemDiv);
+            });
+
+            weatherSection.append(
+              locationDiv,
+              iconDiv,
+              tempDiv,
+              conditionDiv,
+              gridDiv
+            );
+
+            // Recent searches
+            let recent =
+              JSON.parse(localStorage.getItem("recentSearches")) || [];
+            recent = recent.filter((c, i) => recent.indexOf(c) === i);
+            if (!recent.includes(city)) recent.unshift(city);
+            recent = recent.slice(0, 2);
+            localStorage.setItem("recentSearches", JSON.stringify(recent));
+
+            const recentDiv = document.getElementById("recentSearches");
+            recentDiv.innerHTML = "";
+            recent.forEach((c) => {
+              const div = document.createElement("div");
+              div.className =
+                "flex justify-between items-center bg-white/10 p-4 rounded-lg cursor-pointer hover:bg-white/20 transition";
+
+              const citySpan = document.createElement("span");
+              citySpan.textContent = c;
+
+              const tempSpan = document.createElement("span");
+              tempSpan.textContent =
+                getWeatherIcon(data.current.condition.text) +
+                " " +
+                data.current.temp_c +
+                "°C";
+
+              div.append(citySpan, tempSpan);
+              div.addEventListener("click", () => loadWeather(c));
+              recentDiv.appendChild(div);
+            });
+
+            // 5-Day forecast
+            const forecastDiv = document.getElementById("forecast");
+            forecastDiv.innerHTML = "";
+            data.forecast.forecastday.forEach((day) => {
+              const dayDiv = document.createElement("div");
+              dayDiv.className =
+                "bg-white/10 p-4 rounded-lg text-center hover:bg-white/20 transition";
+
+              const dateDiv = document.createElement("div");
+              dateDiv.className = "font-semibold";
+              dateDiv.textContent = day.date;
+
+              const iconDiv = document.createElement("div");
+              iconDiv.className = "text-3xl my-3";
+              iconDiv.textContent = getWeatherIcon(day.day.condition.text);
+
+              const tempFlexDiv = document.createElement("div");
+              tempFlexDiv.className = "flex justify-between text-lg";
+
+              const maxSpan = document.createElement("span");
+              maxSpan.className = "font-bold";
+              maxSpan.textContent = `${day.day.maxtemp_c}°`;
+
+              const minSpan = document.createElement("span");
+              minSpan.className = "opacity-70";
+              minSpan.textContent = `${day.day.mintemp_c}°`;
+
+              tempFlexDiv.append(maxSpan, minSpan);
+              dayDiv.append(dateDiv, iconDiv, tempFlexDiv);
+              forecastDiv.appendChild(dayDiv);
+            });
+          })
+          .catch((err) => console.error(err));
+      }
+
+      function getWeatherIcon(condition) {
+        if (condition.toLowerCase().includes("rain")) return "🌧️";
+        if (condition.toLowerCase().includes("cloud")) return "☁️";
+        if (
+          condition.toLowerCase().includes("sun") ||
+          condition.toLowerCase().includes("clear")
+        )
+          return "☀️";
+        if (condition.toLowerCase().includes("storm")) return "⛈️";
+        if (condition.toLowerCase().includes("snow")) return "❄️";
+        return "🌤️";
+      }
+
+      document.getElementById("searchBtn").addEventListener("click", () => {
+        const city = document.getElementById("searchInput").value.trim();
+        if (city) loadWeather(city);
+      });
+
+      loadWeather();
+    </script>
+  </body>
+</html>

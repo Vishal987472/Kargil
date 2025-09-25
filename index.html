@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background:url('1.jpeg');
+      background-attachment: fixed;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(180deg,
+        rgba(255, 94, 77, 0.3) 0%,
+        rgba(255, 154, 158, 0.2) 30%,
+        rgba(255, 206, 84, 0.2) 60%,
+        rgba(255, 138, 101, 0.3) 100%);
+      z-index: -1;
+      animation: sunsetGlow 8s ease-in-out infinite alternate;
+    }
+    @keyframes sunsetGlow {
+      0% { opacity: 0.7; }
+      100% { opacity: 1; }
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+      border-radius: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+    .glass:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center text-gray-100 font-sans font-weight-bold">
+  <div class="glass p-8 max-w-md w-full text-center">
+    <h1 class="text-3xl font-light mb-6 drop-shadow-lg">Weather App</h1>
+    <input id="city" type="text" placeholder="Enter city name"
+      class="w-full px-4 py-3 rounded-full bg-white/20 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 mb-4" />
+    <button id="getWeather"
+      class="bg-white/30 hover:bg-white/40 px-6 py-2 rounded-full transition">
+      Get Weather
+    </button>
+  </div>
+
+  <script>
+    document.getElementById("getWeather").addEventListener("click", () => {
+      const city = document.getElementById("city").value.trim();
+      if (!city) return;
+
+      let searches = JSON.parse(localStorage.getItem("recentSearches")) || [];
+      searches.unshift(city);
+      searches = searches.slice(0, 2);
+      localStorage.setItem("recentSearches", JSON.stringify(searches));
+
+      localStorage.setItem("selectedCity", city);
+      window.location.href = "weather.html";
+    });
+  </script>
+</body>
+</html>
